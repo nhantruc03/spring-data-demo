@@ -1,0 +1,166 @@
+{
+	"info": {
+		"_postman_id": "402eabc6-d584-4861-a892-231a4773a6e6",
+		"name": "Spring Data JPA Production Demo",
+		"description": "Postman collection demonstrating the full API suite utilizing DTOs and N+1 resolutions.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Departments (N+1 Diagnostics)",
+			"item": [
+				{
+					"name": "1. Lazy Load with BatchSize",
+					"request": {
+						"method": "GET",
+						"url": "http://localhost:8080/api/departments/lazy-batch",
+						"description": "See console: Will run 1 query for Departments, then 1 query for Employees due to @BatchSize(10)."
+					}
+				},
+				{
+					"name": "2. Fix via JOIN FETCH (JPQL)",
+					"request": {
+						"method": "GET",
+						"url": "http://localhost:8080/api/departments/join-fetch",
+						"description": "See console: Pure single LEFT JOIN query."
+					}
+				},
+				{
+					"name": "3. Fix via @EntityGraph",
+					"request": {
+						"method": "GET",
+						"url": "http://localhost:8080/api/departments/entity-graph",
+						"description": "See console: Implicit LEFT JOIN query through declarative Spring annotation."
+					}
+				}
+			]
+		},
+		{
+			"name": "Employees API",
+			"item": [
+				{
+					"name": "Get All Employees",
+					"request": {
+						"method": "GET",
+						"url": "http://localhost:8080/api/employees"
+					}
+				},
+				{
+					"name": "Get Employee By ID",
+					"request": {
+						"method": "GET",
+						"url": "http://localhost:8080/api/employees/1"
+					}
+				},
+				{
+					"name": "Create Employee",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\\n  \\\"name\\\": \\\"Michael Scott\\\",\\n  \\\"email\\\": \\\"michael.s@example.com\\\"\\n}"
+						},
+						"url": "http://localhost:8080/api/employees"
+					}
+				},
+				{
+					"name": "Update Employee",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\\n  \\\"name\\\": \\\"Michael Gary Scott\\\",\\n  \\\"email\\\": \\\"michael.s@example.com\\\"\\n}"
+						},
+						"url": "http://localhost:8080/api/employees/5"
+					}
+				},
+				{
+					"name": "Search Employees (JPQL)",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "http://localhost:8080/api/employees/search?keyword=John",
+							"host": [
+								"http://localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"employees",
+								"search"
+							],
+							"query": [
+								{
+									"key": "keyword",
+									"value": "John"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Employees By Department Name",
+					"request": {
+						"method": "GET",
+						"url": "http://localhost:8080/api/employees/department/Engineering"
+					}
+				},
+				{
+					"name": "Any Employee In Department (Native SQL)",
+					"request": {
+						"method": "GET",
+						"url": "http://localhost:8080/api/employees/department/Sales/any"
+					}
+				},
+				{
+					"name": "Delete Employee",
+					"request": {
+						"method": "DELETE",
+						"url": "http://localhost:8080/api/employees/5"
+					}
+				}
+			]
+		},
+		{
+			"name": "Edge Cases",
+			"item": [
+				{
+					"name": "Validation Fail (400 Bad Request)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\\n  \\\"name\\\": \\\"\\\",\\n  \\\"email\\\": \\\"invalid-email\\\"\\n}"
+						},
+						"url": "http://localhost:8080/api/employees"
+					}
+				},
+				{
+					"name": "Not Found (404)",
+					"request": {
+						"method": "GET",
+						"url": "http://localhost:8080/api/employees/999"
+					}
+				}
+			]
+		}
+	]
+}
